@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Возрастная периодизация психического развития — Опрос</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700&display=swap');
+
+:root {
+  --bg-start: #eef2f5;
+  --bg-end: #d9e2ec;
+  --accent: #4361ee;
+  --accent-hover: #3a56d4;
+  --accent-light: #e8ecfb;
+  --success: #2ec4b6;
+  --success-bg: #e6faf8;
+  --danger: #e63946;
+  --danger-bg: #fde8ea;
+  --card-bg: #ffffff;
+  --text-primary: #1d1d2c;
+  --text-secondary: #5a5a72;
+  --text-muted: #8b8ba0;
+  --border: #e0e4ea;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-hover: 0 8px 32px rgba(67,97,238,0.15);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+  min-height: 100vh;
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.screen { display: none; animation: fadeIn 0.5s ease forwards; }
+.screen.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes checkmark { 0% { transform: scale(0) rotate(-45deg); } 50% { transform: scale(1.2) rotate(-45deg); } 100% { transform: scale(1) rotate(0deg); } }
+
+.container { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+
+.title-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 40px 20px; }
+.title-icon { width: 120px; height: 120px; background: linear-gradient(135deg, var(--accent), #7209b7); border-radius: 32px; display: flex; align-items: center; justify-content: center; margin-bottom: 32px; animation: slideUp 0.6s ease; box-shadow: 0 12px 40px rgba(67,97,238,0.3); }
+.title-icon svg { width: 64px; height: 64px; fill: white; }
+.title-main { font-family: 'Merriweather', serif; font-size: clamp(24px, 5vw, 40px); font-weight: 700; color: var(--text-primary); margin-bottom: 12px; animation: slideUp 0.7s ease; line-height: 1.3; }
+.title-sub { font-size: clamp(14px, 3vw, 18px); color: var(--text-secondary); margin-bottom: 40px; animation: slideUp 0.8s ease; max-width: 600px; }
+.title-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-light); color: var(--accent); padding: 8px 20px; border-radius: 100px; font-size: 14px; font-weight: 600; margin-bottom: 32px; animation: slideUp 0.9s ease; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 40px; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: var(--transition); text-decoration: none; }
+.btn-primary { background: var(--accent); color: white; box-shadow: 0 4px 16px rgba(67,97,238,0.3); }
+.btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 24px rgba(67,97,238,0.4); transform: translateY(-2px); }
+.btn-secondary { background: var(--card-bg); color: var(--accent); border: 2px solid var(--accent); }
+.btn-secondary:hover { background: var(--accent-light); }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: #27b0a3; transform: translateY(-2px); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-sm { padding: 10px 24px; font-size: 14px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+.attempts-badge { margin-top: 24px; animation: slideUp 1s ease; }
+.attempts-badge span { font-size: 13px; color: var(--text-muted); background: rgba(255,255,255,0.7); padding: 6px 16px; border-radius: 100px; }
+
+.menu-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+.menu-header h2 { font-size: clamp(20px, 4vw, 28px); font-weight: 700; }
+.attempts-info { display: flex; align-items: center; gap: 8px; background: var(--card-bg); padding: 8px 16px; border-radius: 100px; font-size: 14px; font-weight: 600; color: var(--accent); box-shadow: var(--shadow); }
+.attempts-info .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin-bottom: 32px; }
+.age-card { background: var(--card-bg); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); cursor: pointer; transition: var(--transition); border: 2px solid transparent; position: relative; overflow: hidden; }
+.age-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-4px); border-color: var(--accent); }
+.age-card.completed { border-color: var(--success); background: var(--success-bg); }
+.card-status { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; gap: 6px; }
+.card-status .checkmark { width: 24px; height: 24px; background: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: checkmark 0.5s ease; }
+.card-status .checkmark svg { width: 14px; height: 14px; fill: white; }
+.card-score { font-size: 13px; font-weight: 700; color: var(--success); background: rgba(46,196,182,0.15); padding: 4px 10px; border-radius: 100px; }
+.card-number { width: 40px; height: 40px; background: var(--accent-light); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; margin-bottom: 16px; }
+.age-card.completed .card-number { background: rgba(46,196,182,0.2); color: var(--success); }
+.card-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.card-age { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; }
+.card-btn { width: 100%; padding: 10px; background: var(--accent); color: white; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: var(--transition); }
+.card-btn:hover { background: var(--accent-hover); }
+.age-card.completed .card-btn { background: transparent; color: var(--success); border: 2px solid var(--success); }
+.menu-footer { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+.progress-bar-container { background: var(--card-bg); border-radius: var(--radius-sm); padding: 16px 24px; margin-bottom: 24px; box-shadow: var(--shadow); }
+.progress-label { font-size: 14px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; display: flex; justify-content: space-between; }
+.progress-track { height: 8px; background: var(--border); border-radius: 100px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #7209b7); border-radius: 100px; transition: width 0.5s ease; width: 0%; }
+
+.quiz-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.btn-back { width: 44px; height: 44px; border-radius: 12px; background: var(--card-bg); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow); transition: var(--transition); flex-shrink: 0; }
+.btn-back:hover { background: var(--accent-light); }
+.btn-back svg { width: 20px; height: 20px; fill: var(--text-primary); }
+.quiz-title { font-size: clamp(18px, 3.5vw, 24px); font-weight: 700; }
+.quiz-subtitle { font-size: 14px; color: var(--text-muted); }
+
+.questions-list { display: flex; flex-direction: column; gap: 20px; margin-bottom: 32px; }
+.question-card { background: var(--card-bg); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); animation: slideUp 0.4s ease; border-left: 4px solid var(--accent); }
+.question-card.correct { border-left-color: var(--success); background: var(--success-bg); }
+.question-card.incorrect { border-left-color: var(--danger); background: var(--danger-bg); }
+.question-type-badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 12px; border-radius: 100px; margin-bottom: 12px; }
+.badge-yesno { background: #e8ecfb; color: var(--accent); }
+.badge-single { background: #fef3e2; color: #e09f3e; }
+.badge-exclude { background: #fce4ec; color: #d32f2f; }
+.badge-multiple { background: #e0f2f1; color: #00897b; }
+.question-text { font-size: 17px; font-weight: 600; margin-bottom: 20px; line-height: 1.5; }
+
+.options-list { display: flex; flex-direction: column; gap: 10px; }
+
+.answer-btn {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 18px;
+  background: var(--bg-start); border: 2px solid var(--border); border-radius: var(--radius-sm);
+  cursor: pointer; transition: var(--transition); font-family: inherit; font-size: 15px;
+  font-weight: 500; color: var(--text-primary); text-align: left; user-select: none; position: relative;
+}
+.answer-btn:hover { background: var(--accent-light); border-color: var(--accent); }
+.answer-btn.selected { background: var(--accent-light); border-color: var(--accent); font-weight: 600; }
+.answer-btn.selected .answer-indicator { border-color: var(--accent); background: var(--accent); }
+.answer-btn.selected .answer-indicator::after { content: ''; width: 8px; height: 8px; background: white; border-radius: 50%; }
+.checkbox .answer-indicator { border-radius: 6px; }
+.checkbox.selected .answer-indicator::after { border-radius: 2px; content: '✓'; background: none; color: white; font-size: 12px; font-weight: bold; width: auto; height: auto; }
+
+.answer-btn.correct-answer { background: var(--success-bg); border-color: var(--success); color: #1b8a7f; font-weight: 600; }
+.answer-btn.correct-answer .answer-indicator { border-color: var(--success); background: var(--success); }
+.answer-btn.correct-answer .answer-indicator::after { content: '✓'; color: white; font-size: 12px; font-weight: bold; background: none; width: auto; height: auto; border-radius: 0; }
+.answer-btn.wrong-answer { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 600; }
+.answer-btn.wrong-answer .answer-indicator { border-color: var(--danger); background: var(--danger); }
+.answer-btn.wrong-answer .answer-indicator::after { content: '✗'; color: white; font-size: 12px; font-weight: bold; background: none; width: auto; height: auto; border-radius: 0; }
+.answer-btn:disabled { cursor: default; opacity: 0.85; }
+
+.answer-indicator { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: var(--transition); }
+
+.feedback-msg { margin-top: 12px; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; display: none; }
+.feedback-msg.show { display: block; }
+.feedback-msg.correct { background: var(--success-bg); color: #1b8a7f; }
+.feedback-msg.incorrect { background: var(--danger-bg); color: var(--danger); }
+
+.quiz-footer { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 20px 0; }
+
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+.modal-content { background: var(--card-bg); border-radius: var(--radius); padding: 40px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; animation: scaleIn 0.4s ease; text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.2); }
+.modal-icon { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; }
+.modal-icon.success { background: var(--success-bg); }
+.modal-icon.fail { background: var(--danger-bg); }
+.modal-icon.warning { background: #fff3cd; }
+.modal-icon svg { width: 40px; height: 40px; }
+.modal-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+.modal-subtitle { font-size: 16px; color: var(--text-secondary); margin-bottom: 24px; }
+.score-display { font-size: 48px; font-weight: 800; color: var(--accent); margin: 16px 0; }
+.score-display.success { color: var(--success); }
+.score-display.fail { color: var(--danger); }
+.grade-badge { display: inline-block; padding: 8px 24px; border-radius: 100px; font-size: 20px; font-weight: 800; margin: 12px 0 24px; }
+.grade-5 { background: #d4edda; color: #155724; }
+.grade-4 { background: #cce5ff; color: #004085; }
+.grade-3 { background: #fff3cd; color: #856404; }
+.grade-2 { background: #f8d7da; color: #721c24; }
+.attempts-remaining { font-size: 14px; color: var(--text-muted); margin-top: 16px; }
+.age-results-list { text-align: left; margin: 20px 0; }
+.age-result-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.age-result-item:last-child { border: none; }
+.age-result-item .name { font-weight: 600; }
+.age-result-item .score-val { font-weight: 700; }
+.age-result-item .score-val.good { color: var(--success); }
+.age-result-item .score-val.bad { color: var(--danger); }
+.modal-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+
+.locked-screen { text-align: center; padding: 60px 20px; }
+.locked-screen .lock-icon { width: 80px; height: 80px; background: var(--danger-bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; }
+.locked-screen .lock-icon svg { width: 40px; height: 40px; fill: var(--danger); }
+.locked-screen h2 { font-size: 24px; margin-bottom: 12px; }
+.locked-screen p { color: var(--text-secondary); max-width: 400px; margin: 0 auto; }
+
+@media (max-width: 600px) {
+  .container { padding: 16px 12px; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .question-card { padding: 20px; }
+  .modal-content { padding: 28px 20px; }
+  .score-display { font-size: 36px; }
+  .menu-header { flex-direction: column; align-items: flex-start; }
+}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 100px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div id="titleScreen" class="screen title-screen active">
+  <div class="title-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div>
+  <div class="title-badge">📚 Контрольный опрос</div>
+  <h1 class="title-main">Возрастная периодизация психического развития</h1>
+  <p class="title-sub">по Д.Б. Эльконину / культурно-историческая концепция Л.С. Выготского</p>
+  <button class="btn btn-primary" onclick="showMenu()"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>Начать опрос</button>
+  <div class="attempts-badge"><span>Доступно попыток: 3 из 3</span></div>
+</div>
+
+<div id="menuScreen" class="screen">
+  <div class="container">
+    <div class="menu-header">
+      <div><h2>Выберите возрастной период</h2><p style="color:var(--text-muted);font-size:14px;margin-top:4px;">Пройдите все 6 блоков для подведения итогов</p></div>
+      <div class="attempts-info"><span class="dot"></span><span id="menuAttemptsText">Попытка 1 из 3</span></div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-label"><span>Прогресс прохождения</span><span id="progressText">0 / 6</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+    <div class="menu-footer">
+      <button class="btn btn-primary" id="showResultsBtn" onclick="showFinalResults()" disabled>Подвести итоги</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetAttempt()">🔄 Решить повторно</button>
+    </div>
+  </div>
+</div>
+
+<div id="quizScreen" class="screen">
+  <div class="container">
+    <div class="quiz-header">
+      <button class="btn-back" onclick="showMenu()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+      <div><div class="quiz-title" id="quizTitle"></div><div class="quiz-subtitle" id="quizSubtitle"></div></div>
+    </div>
+    <div class="questions-list" id="questionsList"></div>
+    <div class="quiz-footer">
+      <button class="btn btn-success" id="checkBtn" onclick="checkBlock()"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Проверить блок</button>
+      <button class="btn btn-secondary btn-sm" onclick="showMenu()">Выбрать возраст</button>
+    </div>
+  </div>
+</div>
+
+<div id="lockedScreen" class="screen">
+  <div class="container locked-screen">
+    <div class="lock-icon"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z"/></svg></div>
+    <h2>Попытки исчерпаны</h2>
+    <p>К сожалению, все 3 попытки использованы. Обратитесь к преподавателю.</p>
+    <div style="margin-top:24px;"><button class="btn btn-primary" onclick="location.reload()">На главную</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-content" id="modalContent"></div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var agePeriods = [
+    { id: 'infancy', title: 'Младенчество', age: '0–1 год', number: 1, questions: [
+      { type: 'yesno', text: 'В младенческом возрасте ведущей деятельностью является непосредственно-эмоциональное общение со взрослым?', options: ['Да', 'Нет'], correct: ['Да'], badge: 'Да / Нет', badgeClass: 'badge-yesno' },
+      { type: 'single', text: 'Какая социальная ситуация развития характерна для младенческого возраста?', options: ['Полная биологическая и психологическая зависимость от взрослого', 'Мир социальных отношений через игровые роли', 'Стремление занять место в группе ровесников', 'Социальный статус ученика, система оценок и правил'], correct: ['Полная биологическая и психологическая зависимость от взрослого'], badge: 'Один вариант', badgeClass: 'badge-single' },
+      { type: 'exclude', text: 'Что НЕ является новообразованием младенческого возраста?', options: ['Потребность в общении', 'Ходьба', 'Самосознание («Я сам!»)', 'Автономная речь'], correct: ['Самосознание («Я сам!»)'], badge: 'Исключить лишнее', badgeClass: 'badge-exclude' },
+      { type: 'multiple', text: 'Какие кризисы относятся к младенческому возрасту? (Выберите несколько)', options: ['Кризис новорожденности (0–2 мес)', 'Кризис 1 года', 'Кризис 3 лет', 'Кризис 7 лет'], correct: ['Кризис новорожденности (0–2 мес)', 'Кризис 1 года'], badge: 'Несколько вариантов', badgeClass: 'badge-multiple' }
+    ]},
+    { id: 'early', title: 'Раннее детство', age: '1–3 года', number: 2, questions: [
+      { type: 'yesno', text: 'В раннем детстве ведущей деятельностью является предметно-манипулятивная деятельность?', options: ['Да', 'Нет'], correct: ['Да'], badge: 'Да / Нет', badgeClass: 'badge-yesno' },
+      { type: 'single', text: 'Какое ключевое новообразование характерно для раннего детства?', options: ['Произвольность психических процессов', 'Самосознание («Я сам!»)', 'Чувство взрослости', 'Мировоззрение'], correct: ['Самосознание («Я сам!»)'], badge: 'Один вариант', badgeClass: 'badge-single' },
+      { type: 'exclude', text: 'Что НЕ относится к социальной ситуации развития раннего детства?', options: ['Ребёнок познаёт мир через действия с предметами', 'Действия совершаются вместе со взрослым', 'Мир социальных отношений через игровые роли', 'Взрослый — посредник между ребёнком и миром предметов'], correct: ['Мир социальных отношений через игровые роли'], badge: 'Исключить лишнее', badgeClass: 'badge-exclude' },
+      { type: 'multiple', text: 'Какие новообразования характерны для раннего детства? (Выберите несколько)', options: ['Речь', 'Наглядно-действенное мышление', 'Произвольность', 'Самосознание'], correct: ['Речь', 'Наглядно-действенное мышление', 'Самосознание'], badge: 'Несколько вариантов', badgeClass: 'badge-multiple' }
+    ]},
+    { id: 'preschool', title: 'Дошкольный возраст', age: '3–6 лет', number: 3, questions: [
+      { type: 'yesno', text: 'В дошкольном возрасте ведущей деятельностью является учебная деятельность?', options: ['Да', 'Нет'], correct: ['Нет'], badge: 'Да / Нет', badgeClass: 'badge-yesno' },
+      { type: 'single', text: 'Какая социальная ситуация развития характерна для дошкольного возраста?', options: ['Полная биологическая зависимость от взрослого', 'Мир социальных отношений через игровые роли', 'Социальный статус ученика', 'Стремление занять место в группе ровесников'], correct: ['Мир социальных отношений через игровые роли'], badge: 'Один вариант', badgeClass: 'badge-single' },
+      { type: 'exclude', text: 'Что НЕ является новообразованием дошкольного возраста?', options: ['Произвольность', 'Воображение', 'Рефлексия', 'Внутренняя позиция'], correct: ['Рефлексия'], badge: 'Исключить лишнее', badgeClass: 'badge-exclude' },
+      { type: 'multiple', text: 'Какие новообразования характерны для дошкольного возраста? (Выберите несколько)', options: ['Произвольность', 'Воображение', 'Внутренняя позиция школьника', 'Соподчинение мотивов'], correct: ['Произвольность', 'Воображение', 'Внутренняя позиция школьника', 'Соподчинение мотивов'], badge: 'Несколько вариантов', badgeClass: 'badge-multiple' }
+    ]},
+    { id: 'primary', title: 'Младший школьный возраст', age: '7–11 лет', number: 4, questions: [
+      { type: 'yesno', text: 'В младшем школьном возрасте ведущей деятельностью является учебная деятельность?', options: ['Да', 'Нет'], correct: ['Да'], badge: 'Да / Нет', badgeClass: 'badge-yesno' },
+      { type: 'single', text: 'Какой кризис завершает младший школьный возраст?', options: ['Кризис 3 лет', 'Кризис 7 лет', 'Кризис 11–12 лет (предподростковый)', 'Кризис 15 лет'], correct: ['Кризис 11–12 лет (предподростковый)'], badge: 'Один вариант', badgeClass: 'badge-single' },
+      { type: 'exclude', text: 'Что НЕ является новообразованием младшего школьного возраста?', options: ['Произвольность психических процессов', 'Внутренний план действий', 'Чувство взрослости', 'Рефлексия'], correct: ['Чувство взрослости'], badge: 'Исключить лишнее', badgeClass: 'badge-exclude' },
+      { type: 'multiple', text: 'Какие новообразования характерны для младшего школьного возраста? (Выберите несколько)', options: ['Произвольность психических процессов', 'Внутренний план действий', 'Мировоззрение', 'Рефлексия'], correct: ['Произвольность психических процессов', 'Внутренний план действий', 'Рефлексия'], badge: 'Несколько вариантов', badgeClass: 'badge-multiple' }
+    ]},
+    { id: 'teen', title: 'Подростковый возраст', age: '11–15 лет', number: 5, questions: [
+      { type: 'yesno', text: 'В подростковом возрасте ведущей деятельностью является интимно-личностное общение со сверстниками?', options: ['Да', 'Нет'], correct: ['Да'], badge: 'Да / Нет', badgeClass: 'badge-yesno' },
+      { type: 'single', text: 'Какая социальная ситуация развития характерна для подросткового возраста?', options: ['Полная зависимость от взрослого', 'Стремление занять место в группе ровесников, самоопределение', 'Необходимость профессионального самоопределения', 'Мир социальных отношений через игровые роли'], correct: ['Стремление занять место в группе ровесников, самоопределение'], badge: 'Один вариант', badgeClass: 'badge-single' },
+      { type: 'exclude', text: 'Что НЕ является новообразованием подросткового возраста?', options: ['Чувство взрослости', 'Формально-логическое мышление', 'Мировоззрение', '«Я-концепция»'], correct: ['Мировоззрение'], badge: 'Исключить лишнее', badgeClass: 'badge-exclude' },
+      { type: 'multiple', text: 'Какие новообразования характерны для подросткового возраста? (Выберите несколько)', options: ['Чувство взрослости', 'Формально-логическое мышление', 'Самооценка', '«Я-концепция»'], correct: ['Чувство взрослости', 'Формально-логическое мышление', 'Самооценка', '«Я-концепция»'], badge: 'Несколько вариантов', badgeClass: 'badge-multiple' }
+    ]},
+    { id: 'youth', title: 'Ранняя юность', age: '15–18 лет', number: 6, questions: [
+      { type: 'yesno', text: 'В ранней юности ведущей деятельностью является учебно-профессиональная деятельность?', options: ['Да', 'Нет'], correct: ['Да'], badge: 'Да / Нет', badgeClass: 'badge-yesno' },
+      { type: 'single', text: 'Какой кризис характерен для ранней юности?', options: ['Кризис 11–12 лет', 'Кризис 15 лет', 'Кризис 17 лет', 'Кризис 20 лет'], correct: ['Кризис 17 лет'], badge: 'Один вариант', badgeClass: 'badge-single' },
+      { type: 'exclude', text: 'Что НЕ является новообразованием ранней юности?', options: ['Мировоззрение', 'Система ценностей', 'Потребность в непосредственно-эмоциональном общении', 'Профессиональные интересы'], correct: ['Потребность в непосредственно-эмоциональном общении'], badge: 'Исключить лишнее', badgeClass: 'badge-exclude' },
+      { type: 'multiple', text: 'Какие новообразования характерны для ранней юности? (Выберите несколько)', options: ['Мировоззрение', 'Система ценностей', 'Профессиональные интересы', 'Наглядно-действенное мышление'], correct: ['Мировоззрение', 'Система ценностей', 'Профессиональные интересы'], badge: 'Несколько вариантов', badgeClass: 'badge-multiple' }
+    ]}
+  ];
+
+  var state = { currentAttempt: 1, maxAttempts: 3, isLocked: false, results: {}, currentAgeId: null, userAnswers: {}, isBlockChecked: {} };
+
+  function initState() {
+    state.results = {}; state.currentAgeId = null; state.userAnswers = {}; state.isBlockChecked = {};
+    agePeriods.forEach(function(p) { state.results[p.id] = { score: 0, completed: false, answers: {} }; state.isBlockChecked[p.id] = false; });
+  }
+
+  function showScreen(id) { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+  window.showMenu = function() {
+    if (state.isLocked) { showScreen('lockedScreen'); return; }
+    showScreen('menuScreen'); renderMenu();
+  };
+
+  function renderMenu() {
+    document.getElementById('menuAttemptsText').textContent = 'Попытка ' + state.currentAttempt + ' из ' + state.maxAttempts;
+    var grid = document.getElementById('cardsGrid'); grid.innerHTML = ''; var cc = 0;
+    agePeriods.forEach(function(p) {
+      var r = state.results[p.id]; if (r.completed) cc++;
+      var card = document.createElement('div'); card.className = 'age-card' + (r.completed ? ' completed' : '');
+      card.innerHTML = '<div class="card-status">' + (r.completed ? '<span class="card-score">' + r.score + '/4</span><span class="checkmark"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>' : '<span style="font-size:13px;color:var(--text-muted);">0/4</span>') + '</div><div class="card-number">' + p.number + '</div><div class="card-title">' + p.title + '</div><div class="card-age">' + p.age + '</div><button class="card-btn">' + (r.completed ? 'Пройдено ✓' : 'Пройти') + '</button>';
+      (function(period) {
+        card.querySelector('.card-btn').addEventListener('click', function(e){e.stopPropagation(); openQuiz(period.id);});
+        card.addEventListener('click', function(){ openQuiz(period.id); });
+      })(p);
+      grid.appendChild(card);
+    });
+    document.getElementById('progressText').textContent = cc + ' / 6';
+    document.getElementById('progressFill').style.width = (cc / 6 * 100) + '%';
+    document.getElementById('showResultsBtn').disabled = cc < 6;
+  }
+
+  function openQuiz(ageId) {
+    var p = agePeriods.find(function(x){return x.id===ageId;});
+    if (state.results[ageId].completed && state.isBlockChecked[ageId]) return;
+    state.currentAgeId = ageId; state.isBlockChecked[ageId] = false; state.userAnswers[ageId] = {};
+    document.getElementById('quizTitle').textContent = p.title; document.getElementById('quizSubtitle').textContent = p.age + ' • 4 вопроса';
+    showScreen('quizScreen'); renderQuestions(ageId);
+  }
+
+  function renderQuestions(ageId) {
+    var p = agePeriods.find(function(x){return x.id===ageId;}); var list = document.getElementById('questionsList'); list.innerHTML = '';
+    p.questions.forEach(function(q, qIdx) {
+      var card = document.createElement('div'); card.className = 'question-card'; card.id = 'qcard-' + ageId + '-' + qIdx;
+      var bHTML = '';
+      q.options.forEach(function(opt, oIdx) { bHTML += '<button type="button" class="answer-btn ' + (q.type==='multiple'?'checkbox':'') + '" data-q="' + qIdx + '" data-o="' + oIdx + '"><span class="answer-indicator"></span><span class="option-label">' + opt + '</span></button>'; });
+      card.innerHTML = '<span class="question-type-badge ' + q.badgeClass + '">' + q.badge + '</span><div class="question-text">' + (qIdx+1) + '. ' + q.text + '</div><div class="options-list">' + bHTML + '</div><div class="feedback-msg" id="feedback-' + ageId + '-' + qIdx + '"></div>';
+      list.appendChild(card);
+    });
+
+    list.querySelectorAll('.answer-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (state.isBlockChecked[ageId]) return;
+        var qIdx = parseInt(this.getAttribute('data-q')), oIdx = parseInt(this.getAttribute('data-o')), q = p.questions[qIdx];
+        if (q.type === 'multiple') {
+          this.classList.toggle('selected'); saveMultipleAnswer(ageId, qIdx, oIdx, this.classList.contains('selected'));
+        } else {
+          list.querySelectorAll('.answer-btn[data-q="' + qIdx + '"]').forEach(b=>b.classList.remove('selected'));
+          this.classList.add('selected'); saveSingleAnswer(ageId, qIdx, oIdx);
+        }
+      });
+    });
+    document.getElementById('checkBtn').disabled = false;
+    document.getElementById('checkBtn').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Проверить блок';
+  }
+
+  function saveSingleAnswer(a,q,o){ if(!state.userAnswers[a]) state.userAnswers[a]={}; state.userAnswers[a][q]=[o]; }
+  function saveMultipleAnswer(a,q,o,isSel){ if(!state.userAnswers[a]) state.userAnswers[a]={}; if(!Array.isArray(state.userAnswers[a][q])) state.userAnswers[a][q]=[]; var arr=state.userAnswers[a][q]; if(isSel){if(arr.indexOf(o)===-1)arr.push(o);}else{var i=arr.indexOf(o);if(i>-1)arr.splice(i,1);} }
+
+  window.checkBlock = function() {
+    var ageId = state.currentAgeId; if (state.isBlockChecked[ageId]) return;
+    var p = agePeriods.find(function(x){return x.id===ageId;}); var allAns = true;
+    p.questions.forEach(function(q, qIdx) { var ua = state.userAnswers[ageId] && state.userAnswers[ageId][qIdx]; if (!ua || (Array.isArray(ua) && ua.length===0)) allAns=false; });
+    if (!allAns) { showModal('<div class="modal-icon warning"><svg viewBox="0 0 24 24" fill="#856404" width="40" height="40"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div><h3 class="modal-title">Ответьте на все вопросы</h3><p class="modal-subtitle">Пожалуйста, ответьте на все 4 вопроса перед проверкой.</p><div class="modal-buttons"><button class="btn btn-primary" onclick="closeModalDirect()">Понятно</button></div>'); return; }
+
+    state.isBlockChecked[ageId] = true; var score = 0;
+    p.questions.forEach(function(q, qIdx) {
+      var ua = (state.userAnswers[ageId] && state.userAnswers[ageId][qIdx]) ? state.userAnswers[ageId][qIdx].slice() : [];
+      var userSel = ua.map(function(i){return q.options[i];}); var corr = q.correct.slice().sort(), usr = userSel.slice().sort();
+      var ok = corr.length===usr.length && corr.every(function(v,i){return v===usr[i];}); if(ok) score++;
+      var card = document.getElementById('qcard-' + ageId + '-' + qIdx); card.classList.add(ok ? 'correct' : 'incorrect');
+      var fb = document.getElementById('feedback-' + ageId + '-' + qIdx); fb.className = 'feedback-msg ' + (ok?'correct':'incorrect') + ' show'; fb.textContent = ok ? '✓ Правильно!' : '✗ Неверно. Правильный ответ: ' + q.correct.join(', ');
+      card.querySelectorAll('.answer-btn').forEach(function(btn) {
+        var o = parseInt(btn.getAttribute('data-o')), txt = q.options[o], isCorr = q.correct.indexOf(txt)>-1, isSel = btn.classList.contains('selected');
+        btn.disabled = true; if(isCorr) btn.classList.add('correct-answer'); else if(isSel) btn.classList.add('wrong-answer');
+      });
+    });
+    state.results[ageId].score = score; state.results[ageId].completed = true; state.results[ageId].answers = state.userAnswers[ageId] || {};
+    document.getElementById('checkBtn').disabled = true;
+    setTimeout(function() {
+      var pass = score >= 3;
+      showModal('<div class="modal-icon '+(pass?'success':'fail')+'">'+(pass?'<svg viewBox="0 0 24 24" fill="#2ec4b6" width="40" height="40"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>':'<svg viewBox="0 0 24 24" fill="#e63946" width="40" height="40"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>')+'</div><h3 class="modal-title">Результат: «' + p.title + '»</h3><div class="score-display '+(pass?'success':'fail')+'">' + score + ' / 4</div><p class="modal-subtitle">' + (pass?'Отлично! Блок пройден.':'Стоит повторить материал.') + '</p><div class="modal-buttons"><button class="btn btn-primary" onclick="closeModalDirect()">В меню</button></div>');
+    }, 500);
+  };
+
+  window.showFinalResults = function() {
+    var totalScore = 0, allCompleted = true, allMin2 = true, detailsHTML = '';
+    agePeriods.forEach(function(p) {
+      var r = state.results[p.id]; if(!r.completed) allCompleted=false; if(r.score<2) allMin2=false; totalScore+=r.score;
+      detailsHTML += '<div class="age-result-item"><span class="name">' + p.title + ' (' + p.age + ')</span><span class="score-val ' + (r.score>=2?'good':'bad') + '">' + r.score + '/4</span></div>';
+    });
+    if (!allCompleted) return;
+
+    // Штраф за повторные попытки (2-я попытка: -2, 3-я: -3)
+    var penalty = 0;
+    if (state.currentAttempt === 2) penalty = 2;
+    else if (state.currentAttempt === 3) penalty = 3;
+    var finalScore = Math.max(0, totalScore - penalty);
+
+    var passed = finalScore >= 13 && allMin2;
+    var grade, gradeClass;
+    if (finalScore === 24) { grade = '5 (Отлично)'; gradeClass = 'grade-5'; }
+    else if (finalScore >= 19) { grade = '4 (Хорошо)'; gradeClass = 'grade-4'; }
+    else if (finalScore >= 14) { grade = '3 (Удовлетворительно)'; gradeClass = 'grade-3'; }
+    else { grade = '2 (Неудовлетворительно)'; gradeClass = 'grade-2'; }
+
+    var penaltyHTML = '';
+    if (penalty > 0) { penaltyHTML = '<p style="font-size:14px;color:var(--danger);margin-top:8px;">⚠ Штраф за попытку ' + state.currentAttempt + ': −' + penalty + ' балл' + (penalty===1?'':'а') + '. Исходный: ' + totalScore + ' → Итоговый: ' + finalScore + '</p>'; }
+
+    if (passed) {
+      showModal('<div class="modal-icon success"><svg viewBox="0 0 24 24" fill="#2ec4b6" width="40" height="40"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><h3 class="modal-title">🎉 Зачёт!</h3><p class="modal-subtitle">Поздравляем! Вы успешно прошли опрос.</p><div class="score-display success">' + finalScore + ' / 24</div>' + penaltyHTML + '<span class="grade-badge ' + gradeClass + '">' + grade + '</span><div class="age-results-list">' + detailsHTML + '</div><p style="font-size:13px;color:var(--text-muted);margin-top:8px;">Попытка ' + state.currentAttempt + ' из ' + state.maxAttempts + '</p>');
+    } else {
+      var rem = state.maxAttempts - state.currentAttempt, bHTML;
+      if (rem > 0) { bHTML = '<div class="modal-buttons"><button class="btn btn-primary" onclick="resetAttempt();closeModalDirect();">Решить повторно</button></div><p class="attempts-remaining">Попытка ' + state.currentAttempt + ' из ' + state.maxAttempts + ' не засчитана. Осталось ' + rem + ' попыт' + (rem===1?'ка':'ки') + '.</p>'; }
+      else { bHTML = '<div class="modal-buttons"><button class="btn btn-danger" onclick="state.isLocked=true;closeModalDirect();showMenu();">Обратиться к преподавателю</button></div><p class="attempts-remaining">К сожалению, попытки исчерпаны. Обратитесь к преподавателю.</p>'; }
+      showModal('<div class="modal-icon fail"><svg viewBox="0 0 24 24" fill="#e63946" width="40" height="40"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></div><h3 class="modal-title">Незачёт</h3><p class="modal-subtitle">Условия зачёта не выполнены.</p><div class="score-display fail">' + finalScore + ' / 24</div>' + penaltyHTML + '<span class="grade-badge ' + gradeClass + '">' + grade + '</span><div class="age-results-list">' + detailsHTML + '</div>' + (finalScore<13?'<p style="font-size:13px;color:var(--danger);margin-top:8px;">⚠ Итоговый балл ниже 13.</p>':'') + (!allMin2?'<p style="font-size:13px;color:var(--danger);margin-top:4px;">⚠ В одном или нескольких возрастах менее 2 баллов.</p>':'') + bHTML);
+    }
+  };
+
+  window.resetAttempt = function() {
+    if (state.isLocked) return; if (state.currentAttempt >= state.maxAttempts) { state.isLocked=true; showMenu(); return; }
+    state.currentAttempt++; initState(); renderMenu();
+  };
+
+  function showModal(c) { document.getElementById('modalContent').innerHTML = c; document.getElementById('modalOverlay').classList.add('active'); document.body.style.overflow='hidden'; }
+  window.closeModal = function(e) { if(e.target===document.getElementById('modalOverlay')) closeModalDirect(); };
+  window.closeModalDirect = function() { document.getElementById('modalOverlay').classList.remove('active'); document.body.style.overflow=''; if(state.currentAgeId && state.isBlockChecked[state.currentAgeId]) showMenu(); };
+
+  initState();
+})();
+</script>
+</body>
+</html>
+
